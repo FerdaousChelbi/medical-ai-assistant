@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api, subscribeRunEvents } from "../services/api";
 import type { RunEvent } from "../types";
 
@@ -148,6 +148,9 @@ export function applyEvent(state: WorkflowView, event: RunEvent): WorkflowView {
 /** Live (SSE) or replayed workflow state for a run id. */
 export function useRunWorkflow(runId: string | null, onFinished?: (messageId: string | null) => void): WorkflowView {
   const [view, setView] = useState<WorkflowView>(emptyWorkflow);
+  // Always call the latest callback (it closes over state that changes during a run).
+  const onFinishedRef = useRef(onFinished);
+  onFinishedRef.current = onFinished;
 
   useEffect(() => {
     setView(emptyWorkflow());
@@ -175,7 +178,7 @@ export function useRunWorkflow(runId: string | null, onFinished?: (messageId: st
         } catch {
           /* keep event-derived view */
         }
-        onFinished?.(latest.messageId);
+        onFinishedRef.current?.(latest.messageId);
       },
     );
     return () => {

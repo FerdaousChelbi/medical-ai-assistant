@@ -78,7 +78,7 @@ export default function Assistant() {
       setActiveRunId(null);
       setPendingQuestion(null);
       setSelectedMessageId(null);
-      qc.invalidateQueries({ queryKey: ["conversation", conversationId] });
+      qc.invalidateQueries({ queryKey: ["conversation"] });
       qc.invalidateQueries({ queryKey: ["conversations"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
     }

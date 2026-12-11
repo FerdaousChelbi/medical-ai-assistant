@@ -71,7 +71,11 @@ def heuristic_keywords(question: str, limit: int = 8) -> list[str]:
 
 
 def _detect_language(question: str) -> str:
-    fr_markers = re.findall(r"\b(le|la|les|des|est|quels?|quelles?|pour|chez|traitement|maladie)\b", question.lower())
+    fr_markers = re.findall(
+        r"\b(le|la|les|des|du|une|est|et|je|j'ai|ai|pas|mon|ma|mes|quels?|quelles?|pour|chez|avec|dans|"
+        r"traitement|maladie|douleur|maintenant)\b",
+        question.lower().replace("’", "'"),
+    )
     return "fr" if len(fr_markers) >= 2 or re.search(r"[éèêàùç]", question) else "en"
 
 
@@ -105,6 +109,11 @@ def _format_history(history: list[dict]) -> str:
 def analyze(question: str, history: list[dict], provider: str, document_scope: bool = False) -> tuple[AnalysisResult, list[str]]:
     """Run the analysis. Returns (result, warnings)."""
     warnings: list[str] = []
+    if safety.rule_based_category(question) == SafetyCategory.EMERGENCY:
+        # Never make someone in a possible emergency wait for a slow model.
+        result = fallback_analysis(question, "emergency detected by safety rules")
+        result.safety_reason = "Possible emergency detected by rule-based triage"
+        return result, warnings
     user_prompt = (
         f"Conversation history (for resolving follow-up questions):\n{_format_history(history)}\n\n"
         f"Current question:\n{question}\n\n"

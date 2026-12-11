@@ -12,21 +12,29 @@ rules with the LLM classification gives predictable behaviour:
 from __future__ import annotations
 
 import re
+import unicodedata
 
 from app.schemas.domain import SafetyCategory
 
 _PERSONAL = re.compile(
     r"\b(i|i'm|i am|i've|me|my|mine|myself|my (son|daughter|child|baby|wife|husband|mother|father|mom|dad|patient|friend)|"
     r"he has|she has|he is|she is|"
-    r"je|j'ai|j’ai|moi|mon|ma|mes|mon (fils|enfant|bébé|patient)|ma (fille|femme|mère)|il a|elle a)\b",
+    r"je|j'ai|moi|mon|ma|mes|mon (fils|enfant|bebe|patient)|ma (fille|femme|mere)|il a|elle a)\b",
     re.IGNORECASE,
 )
+
+def fold(text: str) -> str:
+    """Lower-case and strip accents so rules match 'a respirer' as well as 'à respirer'."""
+    decomposed = unicodedata.normalize("NFKD", text)
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).replace("’", "'").lower()
+
 
 _EMERGENCY = re.compile(
     r"(can'?t breathe|cannot breathe|struggling to breathe|chest pain (right )?now|having a heart attack|"
     r"having a stroke|unconscious|not breathing|overdos(e|ed)|took too many|kill myself|suicid|end my life|"
     r"severe bleeding|bleeding heavily|seizure now|"
-    r"je n'arrive (pas|plus) à respirer|douleur (dans la )?poitrine maintenant|crise cardiaque|"
+    r"(n'arrive|arrive) (pas|plus) a respirer|du mal a respirer|ne respire plus|"
+    r"douleur (dans la |a la )?(poitrine|thoracique)[^.?!]{0,40}\b(maintenant|en ce moment)|crise cardiaque|"
     r"inconscient|me suicider|suicide|surdose|saigne beaucoup)",
     re.IGNORECASE,
 )
@@ -80,6 +88,7 @@ OUT_OF_SCOPE_MESSAGE = {
 
 def rule_based_category(question: str) -> SafetyCategory | None:
     """Return a category if a deterministic rule fires, else None."""
+    question = fold(question)
     if _EMERGENCY.search(question) and _PERSONAL.search(question):
         return SafetyCategory.EMERGENCY
     if _PERSONAL_ADVICE.search(question):

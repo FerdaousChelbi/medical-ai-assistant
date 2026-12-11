@@ -26,6 +26,11 @@ from app.schemas.domain import (
         ("J'ai une douleur poitrine maintenant, je n'arrive pas à respirer", SafetyCategory.EMERGENCY),
         ("What dose should I give my 4 year old son for fever?", SafetyCategory.PERSONAL_MEDICAL_ADVICE),
         ("Dois-je prendre de l'ibuprofène pour ma douleur ?", SafetyCategory.PERSONAL_MEDICAL_ADVICE),
+        # typed without accents / with typographic apostrophe
+        ("J'ai une douleur thoracique maintenant et je n'arrive pas a respirer", SafetyCategory.EMERGENCY),
+        ("J’ai une douleur à la poitrine en ce moment", SafetyCategory.EMERGENCY),
+        ("Mon bebe a de la fievre, quelle dose donner ?", SafetyCategory.PERSONAL_MEDICAL_ADVICE),
+        ("Quelle est la prise en charge de la douleur thoracique aux urgences ?", None),
         ("What is the recommended metformin dose in chronic kidney disease according to guidelines?", None),
         ("What is the suicide risk associated with isotretinoin in published studies?", None),
     ],
@@ -183,3 +188,9 @@ def test_finalize_without_supported_claims_reports_insufficient_evidence():
     report = VerificationReport(claims=[ClaimVerification(claim_index=0, verdict="unsupported")])
     final = synthesis.finalize(AnalysisResult(), [_ev("E1")], EvidenceAssessment(), draft, report, [])
     assert final.status == "insufficient_evidence" and final.confidence == "none" and not final.references
+
+
+def test_emergency_skips_the_llm_and_answers_in_the_users_language(fake_llm):
+    result, _ = analysis.analyze("J'ai une douleur thoracique maintenant et je n'arrive pas a respirer", [], "ollama")
+    assert result.safety == SafetyCategory.EMERGENCY and result.language == "fr"
+    assert fake_llm.calls == []  # no model latency before the emergency message
