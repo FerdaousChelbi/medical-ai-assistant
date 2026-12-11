@@ -1,0 +1,129 @@
+{
+  "summary": {
+    "documents_indexed": 4,
+    "in_scope_questions": 14,
+    "hit@1": 0.929,
+    "hit@5": 1.0,
+    "mrr": 0.964,
+    "off_topic_questions": 5,
+    "off_topic_rejection_rate": 1.0,
+    "relevance_threshold": 0.02,
+    "seconds": 91.5
+  },
+  "rows": [
+    {
+      "question": "How should blood pressure be measured in children?",
+      "expected": "Hypertension in Children",
+      "rank": 1,
+      "top_score": 0.987
+    },
+    {
+      "question": "What blood pressure percentile defines hypertension in adolescents?",
+      "expected": "Hypertension in Children",
+      "rank": 1,
+      "top_score": 0.9954
+    },
+    {
+      "question": "When should ambulatory blood pressure monitoring be used in paediatric patients?",
+      "expected": "Hypertension in Children",
+      "rank": 1,
+      "top_score": 0.7799
+    },
+    {
+      "question": "What are secondary causes of hypertension in children?",
+      "expected": "Hypertension in Children",
+      "rank": 1,
+      "top_score": 0.9982
+    },
+    {
+      "question": "What blood pressure target does the 2025 AHA/ACC guideline recommend for adults?",
+      "expected": "2025 AHA/ACC",
+      "rank": 1,
+      "top_score": 0.9994
+    },
+    {
+      "question": "What does the 2025 AHA/ACC hypertension guideline say about cardiovascular risk estimation with PREVENT?",
+      "expected": "2025 AHA/ACC",
+      "rank": 1,
+      "top_score": 0.9997
+    },
+    {
+      "question": "When should antihypertensive medication be started according to the 2025 AHA/ACC guideline?",
+      "expected": "2025 AHA/ACC",
+      "rank": 1,
+      "top_score": 0.9562
+    },
+    {
+      "question": "Is type 2 diabetes associated with an increased risk of dementia?",
+      "expected": "cognitive impairment",
+      "rank": 1,
+      "top_score": 0.9998
+    },
+    {
+      "question": "What mechanisms link insulin resistance to cognitive decline?",
+      "expected": "cognitive impairment",
+      "rank": 1,
+      "top_score": 0.9962
+    },
+    {
+      "question": "Does hypoglycaemia increase the risk of cognitive impairment in diabetes?",
+      "expected": "cognitive impairment",
+      "rank": 1,
+      "top_score": 0.997
+    },
+    {
+      "question": "Which antidiabetic drugs may protect cognitive function?",
+      "expected": "cognitive impairment",
+      "rank": 1,
+      "top_score": 0.9737
+    },
+    {
+      "question": "What is the role of pharmacists and nurses in type 2 diabetes care in primary care?",
+      "expected": "Primary Care",
+      "rank": 1,
+      "top_score": 0.9951
+    },
+    {
+      "question": "How can multidisciplinary teams improve glycaemic control in primary care?",
+      "expected": "Primary Care",
+      "rank": 2,
+      "top_score": 0.5686
+    },
+    {
+      "question": "What barriers limit type 2 diabetes management in primary care?",
+      "expected": "Primary Care",
+      "rank": 1,
+      "top_score": 0.9418
+    },
+    {
+      "question": "What is the treatment of influenza with oseltamivir?",
+      "expected": null,
+      "top_score": 0,
+      "rejected": true
+    },
+    {
+      "question": "How is acute appendicitis diagnosed with ultrasound?",
+      "expected": null,
+      "top_score": 0.0007,
+      "rejected": true
+    },
+    {
+      "question": "What is the first-line therapy for rheumatoid arthritis?",
+      "expected": null,
+      "top_score": 0.0052,
+      "rejected": true
+    },
+    {
+      "question": "What are the side effects of isotretinoin for acne?",
+      "expected": null,
+      "top_score": 0.0002,
+      "rejected": true
+    },
+    {
+      "question": "How effective is the HPV vaccine against cervical cancer?",
+      "expected": null,
+      "top_score": 0,
+      "rejected": true
+    }
+  ]
+}

@@ -64,14 +64,21 @@ def build_markdown(question: str, structured: dict, evidence: list[EvidenceItem]
         out.append("_No verified findings: the available evidence was insufficient._")
     out.append("## 4. Retrieved evidence")
     if evidence:
+        # Reference numbers are per source: chunks of the same document share one number.
+        num_by_ref = {r.get("ref"): r.get("number") for r in refs}
+        num_by_source = {(r.get("source_type"), r.get("title")): r.get("number") for r in refs}
         rows = []
         for e in sorted(evidence, key=lambda x: int(x.ref[1:]) if x.ref[1:].isdigit() else 0):
             source = "Knowledge base" if e.source_type == "kb" else ("PubMed" if e.source_type == "pubmed" else "Europe PMC")
+            number = num_by_ref.get(e.ref) or num_by_source.get((e.source_type, e.title))
             rows.append([e.ref, e.title[:110], source, str(e.year or "n/a"),
                          EVIDENCE_LABELS.get(e.evidence_type, e.evidence_type),
                          f"{e.score:.2f}" if e.score is not None else "n/a",
-                         "yes" if (e.data or {}).get("relevant", True) else "no"])
-        out.append(_table(["Id", "Title", "Source", "Year", "Type", "Relevance", "Used"], rows))
+                         "yes" if (e.data or {}).get("relevant", True) else "no",
+                         f"[{number}]" if number else "—"])
+        out.append(_table(["Id", "Title", "Source", "Year", "Type", "Relevance", "Relevant", "Cited"], rows))
+        out.append("_Relevance: cross-encoder reranker score (0–1). Cited: reference number in the answer; "
+                   "relevant evidence may be left uncited when it adds nothing to the verified claims._")
     else:
         out.append("_No evidence retrieved._")
     out.append("## 5. Comparisons and conflicting evidence")
