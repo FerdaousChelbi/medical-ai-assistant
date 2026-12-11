@@ -1,0 +1,19 @@
+# Direct dependencies (pinned, verified on Python 3.11 — 2026-12-11)
+fastapi==0.167.0
+uvicorn[standard]==0.56.0
+pydantic==2.14.4
+pydantic-settings==2.16.4
+SQLAlchemy==2.1.10
+psycopg==3.3.10
+psycopg-binary==3.3.10
+python-multipart==0.0.34
+httpx==0.29.0
+langchain-core==1.9.4
+langgraph==1.3.2
+langchain-ollama==1.2.0
+langchain-openai==1.8.8
+qdrant-client==1.20.1
+fastembed==0.9.1
+onnxruntime==1.32.0
+pymupdf==2.2
+Markdown==3.11.4
