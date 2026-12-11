@@ -171,6 +171,42 @@ def research_node(state: GraphState, tracer: RunTracer | None):
     return update, out.summary()
 
 
+def _source_key(ev) -> str:
+    return f"doc:{ev.document_id}" if ev.document_id else ev.dedupe_key()
+
+
+def diversify(ranked: list, max_items: int, per_source: int) -> list:
+    """Pick evidence in rank order with at most `per_source` chunks per document.
+
+    Without this, one long knowledge-base document can fill every slot and crowd
+    out other relevant sources. Relevant items are capped first; remaining slots
+    are then filled in rank order (so a single relevant document can still be used
+    in depth when nothing else is relevant).
+    """
+    from app.agents.verification import relevance_threshold
+
+    threshold = relevance_threshold()
+    counts: dict[str, int] = {}
+    chosen: list = []
+    for ev in ranked:
+        if len(chosen) >= max_items:
+            break
+        if ev.rerank_score is not None and ev.rerank_score < threshold:
+            continue
+        key = _source_key(ev)
+        if counts.get(key, 0) < per_source:
+            counts[key] = counts.get(key, 0) + 1
+            chosen.append(ev)
+    for ev in ranked:
+        if len(chosen) >= max_items:
+            break
+        if not any(ev is c for c in chosen):
+            chosen.append(ev)
+    # keep overall rank order
+    order = {id(ev): i for i, ev in enumerate(ranked)}
+    return sorted(chosen, key=lambda e: order[id(e)])
+
+
 def merge_node(state: GraphState, tracer: RunTracer | None):
     settings = get_settings()
     seen: dict[str, Any] = {}
@@ -186,7 +222,8 @@ def merge_node(state: GraphState, tracer: RunTracer | None):
         logger.warning("Reranker failed: %s", exc)
         warnings.append("Reranking unavailable; retrieval order was used.")
         ranked = sorted(unique, key=lambda e: e.retrieval_score or 0, reverse=True)
-    selected = [e.model_copy(update={"ref": f"E{i + 1}"}) for i, e in enumerate(ranked[: settings.evidence_max_items])]
+    chosen = diversify(ranked, settings.evidence_max_items, settings.evidence_max_per_source)
+    selected = [e.model_copy(update={"ref": f"E{i + 1}"}) for i, e in enumerate(chosen)]
     summary = {
         "candidates": len(state.get("raw_evidence") or []),
         "unique": len(unique),

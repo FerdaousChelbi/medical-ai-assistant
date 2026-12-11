@@ -214,6 +214,11 @@ def render_markdown(answer: FinalAnswer, language: str) -> str:
 _REF_ID = re.compile(r"\bE\d+\b")
 
 
+def _title_key(title: str | None) -> str:
+    words = re.sub(r"[^a-z0-9 ]", " ", (title or "").lower()).split()
+    return "title:" + " ".join(words) if len(words) >= 4 else ""
+
+
 def genuine_contradictions(items: list[str], valid_refs: set[str]) -> list[str]:
     """Keep only statements that oppose at least two identified sources.
 
@@ -233,7 +238,9 @@ def finalize(analysis: AnalysisResult, evidence: list[Evidence], assessment: Evi
     by_ref = {e.ref.upper(): e for e in evidence}
     verdicts = {v.claim_index: v.verdict for v in verification.claims}
     # Several chunks of the same document share one reference number.
-    source_key = {ref: (f"doc:{e.document_id}" if e.document_id else e.dedupe_key()) for ref, e in by_ref.items()}
+    # The same article can come from the KB (imported full text) and from PubMed: number it once.
+    source_key = {ref: _title_key(e.title) or (f"doc:{e.document_id}" if e.document_id else e.dedupe_key())
+                  for ref, e in by_ref.items()}
     numbering: dict[str, int] = {}  # source key -> number
     first_ref: dict[str, str] = {}  # source key -> first cited evidence ref
     kept: list[FinalClaim] = []

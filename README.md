@@ -98,7 +98,7 @@ Copy-Item .env.example .env
 docker compose up -d --build
 ```
 
-Open http://localhost:8080. The backend reaches the host's Ollama through `host.docker.internal:11434`; override it with `OLLAMA_DOCKER_URL` in `.env`. On first use the embedding models (~200 MB) are downloaded into `data/models`.
+Open http://localhost:8090 (change it with `FRONTEND_PORT` in `.env`). The backend reaches the host's Ollama through `host.docker.internal:11434`; override it with `OLLAMA_DOCKER_URL` in `.env`. On first use the embedding models (~200 MB) are downloaded into `data/models`.
 
 ### Option B: local development (Windows PowerShell)
 
@@ -151,7 +151,7 @@ All settings are environment variables; see [.env.example](.env.example). The mo
 cd backend; .venv\Scripts\python -m pytest
 ```
 
-There are **57 tests**. They run offline in about 20 s, using SQLite, in-memory Qdrant, the real embedding models, a scripted fake LLM and synthetic documents. They cover:
+There are **59 tests**. They run offline in about 20 s, using SQLite, in-memory Qdrant, the real embedding models, a scripted fake LLM and synthetic documents. They cover:
 - cleaning, chunking, PDF extraction, indexing and hybrid retrieval, reranking
 - safety rules, analysis fallbacks, PubMed XML parsing, evidence typing, de-duplication
 - citation checks, verification failure handling, finalisation
@@ -189,7 +189,7 @@ docs/          phase 1 requirements & architecture
 
 ## Limitations
 
-- A 3B local model on CPU is slow (about 3–5 minutes per full answer on a 4-core laptop) and weaker at synthesis than large models. Verification by the model can itself be wrong.
+- A 3B local model on CPU is slow (4–24 minutes per full answer measured on a 4-core laptop) and weaker at synthesis than large models. Verification by the model can itself be wrong.
 - External publications are assessed from their **abstracts only**. There is no critical appraisal of methodology or risk of bias.
 - The WHO and NIH sources from the original brief are not integrated as live APIs. Only PubMed (NIH/NLM) and Europe PMC are queried.
 - Single-user, no authentication, no LangGraph checkpointing. An interrupted run is marked failed on restart.

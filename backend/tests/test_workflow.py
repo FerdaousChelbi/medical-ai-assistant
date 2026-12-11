@@ -104,3 +104,17 @@ def test_execution_is_consistent_across_runs(fake_llm, fake_research, indexed_do
     second, nodes2, _ = run("How is Testitis diagnosed with the Zeta marker?")
     assert sorted(nodes1) == sorted(nodes2)
     assert [e.title for e in first["evidence"]] == [e.title for e in second["evidence"]]
+
+
+def test_diversify_caps_chunks_per_document_but_fills_when_nothing_else_is_relevant():
+    from app.graph.workflow import diversify
+    from app.schemas.domain import Evidence
+
+    kb = [Evidence(ref="", source_type="kb", title="Long review", passage=f"p{i}", document_id="d1", rerank_score=0.99) for i in range(6)]
+    ext = [Evidence(ref="", source_type="pubmed", title=f"Paper {i}", passage="a", pmid=str(i), rerank_score=0.9) for i in range(3)]
+    noise = [Evidence(ref="", source_type="pubmed", title="Off topic", passage="a", pmid="99", rerank_score=0.001)]
+    picked = diversify(kb + ext + noise, max_items=6, per_source=3)
+    assert sum(e.document_id == "d1" for e in picked) == 3 and sum(e.source_type == "pubmed" for e in picked) == 3
+    # only one relevant document: it may fill the slots, irrelevant items come last
+    picked = diversify(kb + noise, max_items=6, per_source=3)
+    assert [e.document_id for e in picked] == ["d1"] * 6

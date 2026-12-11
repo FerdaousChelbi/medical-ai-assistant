@@ -194,3 +194,14 @@ def test_emergency_skips_the_llm_and_answers_in_the_users_language(fake_llm):
     result, _ = analysis.analyze("J'ai une douleur thoracique maintenant et je n'arrive pas a respirer", [], "ollama")
     assert result.safety == SafetyCategory.EMERGENCY and result.language == "fr"
     assert fake_llm.calls == []  # no model latency before the emergency message
+
+
+def test_same_article_from_kb_and_pubmed_gets_one_reference_number():
+    from app.schemas.domain import ClaimVerification, VerificationReport
+
+    title = "Type 2 diabetes-associated cognitive impairment: epidemiology and risk factors"
+    evidence = [_ev("E1", title=title, document_id="d1"), _ev("E2", source_type="pubmed", title=title + ".", pmid="43130924")]
+    draft = DraftAnswer(claims=[Claim(text="A", evidence_refs=["E1"]), Claim(text="B", evidence_refs=["E2"])])
+    report = VerificationReport(claims=[ClaimVerification(claim_index=i, verdict="supported") for i in range(2)])
+    final = synthesis.finalize(AnalysisResult(), evidence, EvidenceAssessment(relevant_count=2, sufficient=True), draft, report, [])
+    assert len(final.references) == 1 and [c.citations for c in final.claims] == [[1], [1]]

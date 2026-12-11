@@ -61,6 +61,7 @@ class Settings(BaseSettings):
     # Workflow
     rag_top_k: int = Field(default=8, ge=1, le=50)
     evidence_max_items: int = Field(default=8, ge=1, le=30)
+    evidence_max_per_source: int = Field(default=3, ge=1, le=30)
     min_relevance_score: float = 0.0
     min_relevant_evidence: int = 2
     max_query_refinements: int = Field(default=1, ge=0, le=3)
