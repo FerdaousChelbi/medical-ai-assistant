@@ -1,4 +1,4 @@
-# MedEvidence AI — Assistant de recherche médicale multi-agents
+﻿# MedEvidence AI — Assistant de recherche médicale multi-agents
 
 > Assistant de recherche **fondé sur les preuves** destiné aux professionnels de santé et aux chercheurs : des agents spécialisés, orchestrés avec **LangGraph**, analysent une question, interrogent une base de connaissances privée et la littérature scientifique (PubMed, Europe PMC), **vérifient chaque affirmation** par rapport à ses sources et produisent une réponse structurée, citée, avec l'incertitude rendue explicite.
 
